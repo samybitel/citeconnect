@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { CheckCircle2, XCircle, Info, X } from 'lucide-react';
+import { Check, XCircle, Info, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type Tone = 'success' | 'error' | 'info';
@@ -47,7 +47,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   };
 
   const icons = {
-    success: <CheckCircle2 className="h-5 w-5 text-emerald-500" />,
+    success: (
+      <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-200">
+        <span className="text-[8px] font-extrabold tracking-tight">OK</span>
+        <Check className="-ml-0.5 h-4 w-4" strokeWidth={2.5} />
+      </span>
+    ),
     error: <XCircle className="h-5 w-5 text-red-500" />,
     info: <Info className="h-5 w-5 text-brand-500" />,
   };

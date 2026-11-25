@@ -44,9 +44,11 @@ export default async function LandingPage() {
               J’ai déjà un compte
             </Link>
           </div>
-          <p className="mt-4 text-xs text-muted">
-            Démonstration : <span className="font-medium">demo@citeconnect.fr</span> · <span className="font-medium">Demo1234!</span>
-          </p>
+          {process.env.NODE_ENV !== 'production' && (
+            <p className="mt-4 text-xs text-muted">
+              Démonstration : <span className="font-medium">demo@citeconnect.fr</span> · <span className="font-medium">Demo1234!</span>
+            </p>
+          )}
         </div>
 
         <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-3">

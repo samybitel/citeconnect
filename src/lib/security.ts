@@ -59,11 +59,18 @@ export async function audit(opts: {
 
 // Limitation de débit simple en mémoire (par IP + action).
 const buckets = new Map<string, { count: number; resetAt: number }>();
+const MAX_BUCKETS = 10000;
 
 export function rateLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt < now) {
+    if (!bucket && buckets.size >= MAX_BUCKETS) {
+      for (const [bucketKey, candidate] of buckets) {
+        if (candidate.resetAt <= now) buckets.delete(bucketKey);
+      }
+      if (buckets.size >= MAX_BUCKETS) return false;
+    }
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return true;
   }

@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { apiUser } from '@/lib/auth';
-import { audit, getClientIp, isSameOrigin } from '@/lib/security';
+import { audit, getClientIp, isSameOrigin, rateLimit } from '@/lib/security';
 import { notify } from '@/lib/notifications';
 import { ApiError, ok, parseBody, route, unauthorized, validate } from '@/lib/api';
 
@@ -25,6 +25,9 @@ export async function POST(req: NextRequest) {
     if (!isSameOrigin(req)) throw new ApiError(403, 'Origine de requête invalide.');
     const user = await apiUser();
     if (!user) return unauthorized();
+    if (!rateLimit(`account-change:${user.id}:${getClientIp(req)}`, 5, 60 * 60 * 1000)) {
+      throw new ApiError(429, 'Trop de demandes de modification. Réessayez plus tard.');
+    }
     const input = validate(emailChangeSchema, await parseBody(req));
     const newValue = input.newValue.toLowerCase();
 
