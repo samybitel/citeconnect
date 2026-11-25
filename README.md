@@ -14,6 +14,25 @@ Plateforme numérique centralisée des services municipaux : **Mon compte**, **S
 - Authentification par session en base (cookie `httpOnly` `SameSite=Lax`), **bcryptjs**
 - Validation **zod** partagée client/serveur, journal d’audit, stockage privé des documents
 
+## Prototype Flutter
+
+Le prototype interactif **Mon Compte** se trouve dans [`prototype-flutter/`](prototype-flutter/).
+Il utilise des données fictives en mémoire et fonctionne sans backend.
+
+```bash
+cd prototype-flutter
+flutter pub get
+flutter run -d web-server --web-port 8092
+```
+
+Ouvre ensuite **[http://localhost:8092](http://localhost:8092)**. Pour vérifier ou compiler le prototype :
+
+```bash
+flutter analyze
+flutter test
+flutter build web --release
+```
+
 ## Clonage et environnement
 
 Aucune expérience de la ligne de commande n'est nécessaire pour suivre cette partie.
