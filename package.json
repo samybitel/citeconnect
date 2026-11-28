@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
+    "postbuild": "node scripts/fix-wasmer-trace.mjs",
     "start": "next start",
     "pack": "node scripts/pack-deploy.mjs",
     "start:deploy": "node deploy/server.js",

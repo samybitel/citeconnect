@@ -39,7 +39,13 @@ const nextConfig = {
   // Next trace le .js du moteur Prisma mais oublie le .wasm : sans cette inclusion le
   // build standalone plante sur chaque requête (ENOENT query_compiler_bg.wasm).
   outputFileTracingIncludes: {
-    '/**': ['./node_modules/.prisma/client/**'],
+    '/**': [
+      './node_modules/.prisma/client/**',
+      // Wasmer (next-bundle) copie .next/next-server.js.nft.json dans son bundle, et son
+      // lanceur exige ce runtime que Next ne trace pas : sans lui, toute route dynamique
+      // renvoie 500 MODULE_NOT_FOUND alors que les pages statiques fonctionnent.
+      './node_modules/next/dist/compiled/next-server/server.runtime.prod.js',
+    ],
   },
   eslint: { ignoreDuringBuilds: true },
   typescript: { ignoreBuildErrors: false },
