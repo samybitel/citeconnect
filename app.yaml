@@ -26,8 +26,8 @@ locality:
     - fr-roub1
 
 env:
-  # URL publique réelle de l'app Wasmer (l'ancienne citeconnect.wasmer.app sert la démo statique).
-  APP_URL: "https://citeconnect2.wasmer.app"
+  # URL publique réelle de l'app Wasmer.
+  APP_URL: "https://citeconnect.wasmer.app"
   APP_NAME: "CiteConnect"
   SESSION_COOKIE_NAME: "cc_session"
   SESSION_TTL_DAYS: "7"
