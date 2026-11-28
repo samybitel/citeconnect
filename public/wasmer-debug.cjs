@@ -1,19 +1,16 @@
-// Sonde temporaire pour le runtime Node de Wasmer. À supprimer une fois le 500 résolu.
+// Sonde temporaire pour le runtime Node de Wasmer. À supprimer une fois le site vérifié.
 // Chargée avant server.mjs via NODE_OPTIONS=--require=... ; tout est défensif pour ne
 // jamais empêcher le démarrage.
-const BUILD_TAG = 'diag-2026-11-28-3';
+const BUILD_TAG = 'diag-2026-11-28-4';
 
 const fs = require('node:fs');
 const path = require('node:path');
-const Module = require('node:module');
-const { pathToFileURL } = require('node:url');
 
 const log = (...a) => console.log('[wasmer-debug]', ...a);
 const root = path.resolve(__dirname, '..');
-const shared = path.join(root, 'static', '_nm');
+const funcDir = path.join(root, 'functions', 'index.func');
 
 log(BUILD_TAG, 'node', process.version, 'cwd', process.cwd());
-log('NODE_PATH=', process.env.NODE_PATH);
 
 function showDir(p) {
   try {
@@ -24,61 +21,28 @@ function showDir(p) {
 }
 
 showDir(root);
-showDir(shared);
+showDir(path.join(root, 'node_modules'));
+showDir(funcDir);
+showDir(path.join(funcDir, '.next'));
 
-// Wasmer supprime tout dossier « node_modules » du paquet. NODE_PATH couvre require(),
-// mais pas import() : on tente donc de recréer le lien, et sinon on hook la résolution ESM.
-const link = path.join(root, 'node_modules');
-if (process.env.CC_NM_LINK !== '0' && !fs.existsSync(link)) {
+for (const rel of [
+  'node_modules/next/dist/compiled/next-server/server.runtime.prod.js',
+  'functions/index.func/.next/BUILD_ID',
+  'functions/index.func/.next/server/app/page.js',
+  'node_modules/.prisma/client/query_compiler_bg.wasm',
+]) {
+  const p = path.join(root, rel);
   try {
-    fs.symlinkSync(shared, link, 'junction');
-    log('node_modules link OK ->', shared);
+    log('file OK', rel, fs.statSync(p).size, 'bytes');
   } catch (e) {
-    log('node_modules link ERR', e.code, String(e.message).split('\n')[0]);
+    log('file ERR', rel, e.code);
   }
 }
 
 try {
-  let inFallback = false;
-  Module.registerHooks({
-    resolve(specifier, context, nextResolve) {
-      try {
-        return nextResolve(specifier, context);
-      } catch (e) {
-        if (
-          inFallback ||
-          typeof specifier !== 'string' ||
-          specifier.startsWith('.') ||
-          specifier.startsWith('node:') ||
-          path.isAbsolute(specifier) ||
-          /^[a-z]+:/.test(specifier)
-        ) {
-          throw e;
-        }
-        inFallback = true;
-        try {
-          const resolved = require.resolve(specifier);
-          log('esm fallback', specifier, '->', resolved);
-          return { url: pathToFileURL(resolved).href, shortCircuit: true };
-        } catch {
-          log('resolve miss', specifier, 'from', context.parentURL);
-          throw e;
-        } finally {
-          inFallback = false;
-        }
-      }
-    },
-  });
-  log('esm hook installed');
-} catch (e) {
-  log('esm hook ERR', String(e.message).split('\n')[0]);
-}
-
-try {
-  const resolved = require.resolve('next/dist/compiled/next-server/server.runtime.prod.js', {
-    paths: [path.join(root, 'functions', 'index.func')],
-  });
-  log('resolve OK', resolved);
+  log('resolve OK', require.resolve('next/dist/compiled/next-server/server.runtime.prod.js', {
+    paths: [funcDir],
+  }));
 } catch (e) {
   log('resolve ERR', e.code, String(e.message).split('\n')[0]);
 }

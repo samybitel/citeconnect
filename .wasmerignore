@@ -1,23 +1,27 @@
 # Ce qui ne doit JAMAIS partir dans le paquet Wasmer.
 # Wasmer téléverse le dossier du projet : sans ce fichier, il enverrait
 # node_modules/ (≈ 700 Mo), le cache de build et les documents privés.
+#
+# IMPORTANT — Wasmer applique aussi ces motifs au résultat du build, pas seulement
+# aux sources. Un motif SANS slash initial matche à tous les niveaux : « node_modules »
+# supprimait .next-bundle/node_modules et « .next » supprimait
+# .next-bundle/functions/index.func/.next, ce qui cassait toutes les pages dynamiques.
+# Les dossiers ci-dessous sont donc ancrés à la racine avec « / ».
 
 # Dépendances et artefacts de build
-# « /node_modules » et non « node_modules » : sans ancre, le motif exclurait aussi
-# .next-bundle/node_modules, dont le runtime a besoin pour lancer les pages dynamiques.
 /node_modules
-.next
-out
-deploy
+/.next
+/out
+/deploy
 citeconnect-deploy.zip
 *.tsbuildinfo
 
 # Binaires portables de développement (Node/PostgreSQL Windows)
-tools
-downloads
+/tools
+/downloads
 
 # Documents privés : jamais téléversés
-storage
+/storage
 
 # Secrets et environnement local
 .env
@@ -27,7 +31,7 @@ storage
 !.env.production.example
 
 # Contrôle de version
-.git
+/.git
 
 # Logs et OS
 *.log
@@ -36,5 +40,5 @@ npm-debug.log*
 Thumbs.db
 
 # Échafaudages de vérification
-.buildcheck
-.shots
+/.buildcheck
+/.shots

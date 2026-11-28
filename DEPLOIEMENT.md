@@ -28,15 +28,18 @@ Conséquence :
   (plus aucun binaire natif) — mais le runtime Node de Wasmer est encore jeune, la base
   managée et le volume persistant sont payants, et rien ne remplace un vrai serveur Node.
   À garder comme option, pas comme chemin principal.
-  **Piège constaté (nov. 2026)** : Wasmer construit bien `.next-bundle/node_modules`, puis
-  **supprime tout dossier nommé `node_modules` du paquet final**. Le serveur démarre, les
-  pages prerendues s'affichent, mais chaque page dynamique et chaque route API renvoie
-  `500 Cannot find module 'next/dist/compiled/next-server/server.runtime.prod.js'`.
-  Contournement intégré au dépôt : `scripts/fix-wasmer-bundle.mjs` (lancé par `postbuild`)
-  recopie les dépendances tracées dans `public/_nm`, qui arrive dans `.next-bundle/static/_nm`
-  — un dossier que Wasmer conserve. `app.yaml` pointe `NODE_PATH` dessus, et
-  `public/wasmer-debug.cjs` ajoute un hook de résolution pour les `import()` (qui ignorent
-  `NODE_PATH`). Ces deux fichiers sont temporaires : à retirer si Wasmer corrige le paquet.
+  **Piège constaté (nov. 2026)** : Wasmer applique les motifs de `.wasmerignore` **aussi au
+  résultat du build**, pas seulement aux sources téléversées. Un motif **sans slash initial**
+  matche à tous les niveaux : `node_modules` supprimait `.next-bundle/node_modules` et `.next`
+  supprimait `.next-bundle/functions/index.func/.next`. Résultat : le serveur démarre, les
+  pages prerendues s'affichent, mais les pages dynamiques renvoient
+  `500 Cannot find module 'next/dist/compiled/next-server/server.runtime.prod.js'`, puis
+  `Could not find a production build`. Les motifs de dossiers du `.wasmerignore` de ce dépôt
+  sont donc **ancrés à la racine** (`/node_modules`, `/.next`, `/storage`…) : ne retire pas
+  ces slash.
+  Il reste une lacune côté Next : `next build` ne trace pas les deux runtimes que le lanceur
+  charge au démarrage. `scripts/fix-wasmer-trace.mjs` (lancé par `postbuild`) les ajoute à
+  `.next/next-server.js.nft.json` pour qu'ils soient copiés dans le paquet.
 - ❌ **Hébergement 100 % statique** (GitHub Pages, Netlify sans fonction, dossier `out/`) :
   aucun ne fait tourner Node. Un déploiement statique de CiteConnect **échoue** — pas de
   base, pas de login, pas de documents.
