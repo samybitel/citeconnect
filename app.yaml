@@ -25,9 +25,6 @@ locality:
   regions:
     - fr-roub1
 
-# Erreurs détaillées dans les réponses HTTP (runtime Node beta : indispensable pour diagnostiquer).
-debug: true
-
 env:
   # URL publique réelle de l'app Wasmer (l'ancienne citeconnect.wasmer.app sert la démo statique).
   APP_URL: "https://citeconnect2.wasmer.app"
@@ -37,6 +34,3 @@ env:
   BCRYPT_ROUNDS: "12"
   STORAGE_DIR: "/data"
   DEMO_MODE: "true"
-  # Sonde temporaire (runtime Node beta) : journalise ce que le runtime voit réellement.
-  # À retirer une fois le site vérifié en ligne.
-  NODE_OPTIONS: "--require=/app/.next-bundle/static/wasmer-debug.cjs"
