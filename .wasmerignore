@@ -3,7 +3,9 @@
 # node_modules/ (≈ 700 Mo), le cache de build et les documents privés.
 
 # Dépendances et artefacts de build
-node_modules
+# « /node_modules » et non « node_modules » : sans ancre, le motif exclurait aussi
+# .next-bundle/node_modules, dont le runtime a besoin pour lancer les pages dynamiques.
+/node_modules
 .next
 out
 deploy

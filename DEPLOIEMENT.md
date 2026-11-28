@@ -28,6 +28,15 @@ Conséquence :
   (plus aucun binaire natif) — mais le runtime Node de Wasmer est encore jeune, la base
   managée et le volume persistant sont payants, et rien ne remplace un vrai serveur Node.
   À garder comme option, pas comme chemin principal.
+  **Piège constaté (nov. 2026)** : Wasmer construit bien `.next-bundle/node_modules`, puis
+  **supprime tout dossier nommé `node_modules` du paquet final**. Le serveur démarre, les
+  pages prerendues s'affichent, mais chaque page dynamique et chaque route API renvoie
+  `500 Cannot find module 'next/dist/compiled/next-server/server.runtime.prod.js'`.
+  Contournement intégré au dépôt : `scripts/fix-wasmer-bundle.mjs` (lancé par `postbuild`)
+  recopie les dépendances tracées dans `public/_nm`, qui arrive dans `.next-bundle/static/_nm`
+  — un dossier que Wasmer conserve. `app.yaml` pointe `NODE_PATH` dessus, et
+  `public/wasmer-debug.cjs` ajoute un hook de résolution pour les `import()` (qui ignorent
+  `NODE_PATH`). Ces deux fichiers sont temporaires : à retirer si Wasmer corrige le paquet.
 - ❌ **Hébergement 100 % statique** (GitHub Pages, Netlify sans fonction, dossier `out/`) :
   aucun ne fait tourner Node. Un déploiement statique de CiteConnect **échoue** — pas de
   base, pas de login, pas de documents.

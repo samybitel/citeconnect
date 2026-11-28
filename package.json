@@ -5,8 +5,9 @@
   "description": "CiteConnect — Plateforme numérique centralisée des services municipaux",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node -e \"require('node:fs').rmSync('public/_nm',{recursive:true,force:true})\"",
     "build": "prisma generate && next build",
-    "postbuild": "node scripts/fix-wasmer-trace.mjs",
+    "postbuild": "node scripts/fix-wasmer-bundle.mjs",
     "start": "next start",
     "pack": "node scripts/pack-deploy.mjs",
     "start:deploy": "node deploy/server.js",

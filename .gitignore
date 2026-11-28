@@ -7,6 +7,9 @@ node_modules/
 out/
 next-env.d.ts
 
+# Dépendances recopiées pour Wasmer par scripts/fix-wasmer-bundle.mjs (régénérées au build)
+public/_nm/
+
 # Runtime / toolchain portables (binaires lourds)
 tools/node/
 tools/pgsql/
