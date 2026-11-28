@@ -37,3 +37,8 @@ env:
   BCRYPT_ROUNDS: "12"
   STORAGE_DIR: "/data"
   DEMO_MODE: "true"
+  # Diagnostic temporaire (runtime Node beta) : sonde chargée avant le serveur, qui journalise
+  # ce que le runtime voit réellement dans /app/.next-bundle, plus un chemin de secours pour
+  # la résolution des modules. À retirer une fois le 500 résolu.
+  NODE_PATH: "/app/.next-bundle/node_modules"
+  NODE_OPTIONS: "--require=/app/.next-bundle/static/wasmer-debug.cjs"
