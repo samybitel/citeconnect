@@ -123,7 +123,7 @@ export default function DocumentsPage() {
           action={<Button onClick={() => setUploadOpen(true)}><Upload className="h-4 w-4" /> Déposer un document</Button>}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {docs.map((doc) => (
             <Card key={doc.id}>
               <CardContent className="p-5">
@@ -132,8 +132,8 @@ export default function DocumentsPage() {
                     {doc.type === 'PASSPORT' ? <BookUser className="h-5 w-5" /> : <IdCard className="h-5 w-5" />}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate font-semibold text-slate-800 dark:text-slate-100">{doc.label}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="break-words font-semibold text-slate-800 dark:text-slate-100">{doc.label}</p>
                       {doc.isDemo && <Badge tone="warning">Démo</Badge>}
                     </div>
                     <p className="text-xs text-muted">{DOCUMENT_TYPE_LABEL[doc.type] ?? doc.type}</p>

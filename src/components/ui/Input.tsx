@@ -4,7 +4,7 @@ import { forwardRef, type InputHTMLAttributes, type TextareaHTMLAttributes, type
 import { cn } from '@/lib/utils';
 
 const fieldBase =
-  'focus-ring w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors disabled:cursor-not-allowed disabled:bg-slate-50 dark:border-[#2c3a58] dark:bg-[#0d1526] dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-[#11192a]';
+  'focus-ring w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 transition-colors disabled:cursor-not-allowed disabled:bg-slate-50 sm:text-sm dark:border-[#2c3a58] dark:bg-[#0d1526] dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-[#11192a]';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(
   function Input({ className, invalid, ...props }, ref) {

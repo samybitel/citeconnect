@@ -47,7 +47,7 @@ export default async function AccountPage() {
             isDemo: user.isDemo,
           }}
         />
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <AddressCard address={user.address} />
           <EmailCard email={user.email} requests={requests} />
         </div>

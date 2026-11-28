@@ -253,7 +253,7 @@ export function AppointmentBooking({ existing, initialService, onDone }: { exist
       </div>
 
       {/* Motif + durée */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="sm:col-span-2">
           <Label htmlFor="appt-motif">Motif du rendez-vous</Label>
           <Input id="appt-motif" value={motif} onChange={(e) => setMotif(e.target.value)} placeholder="Ex. retrait d’un acte de naissance" invalid={!!issues.motif} maxLength={200} />

@@ -98,7 +98,7 @@ export function SubscriptionsManager({ plans }: { plans: Plan[] }) {
                 {current.isDemo && <Badge tone="warning">Démo</Badge>}
               </div>
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-slate-200/70 px-3 py-2 dark:border-[#24304a]">
                 <p className="text-xs text-muted">Début</p>
                 <p className="text-sm font-medium text-slate-800 dark:text-slate-100">{formatDate(current.startDate)}</p>
@@ -123,7 +123,7 @@ export function SubscriptionsManager({ plans }: { plans: Plan[] }) {
 
       <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{current ? 'Changer de formule' : 'Choisir une formule'}</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {plans.map((p) => (
             <Card key={p.id} className={p.popular ? 'ring-2 ring-brand-500' : ''}>
               <CardContent className="flex h-full flex-col p-5">

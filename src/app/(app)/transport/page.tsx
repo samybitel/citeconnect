@@ -31,7 +31,7 @@ export default async function TransportPage() {
     <div>
       <PageHeader title="Transport" description="Abonnements, tickets et validation sans contact pour tous vos déplacements." />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} className="card group flex items-center gap-4 p-5 transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-navy text-white shadow-sm">
@@ -46,7 +46,7 @@ export default async function TransportPage() {
         ))}
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">

@@ -25,7 +25,7 @@ export default async function ServicesPage() {
         description="Effectuez vos démarches administratives et prenez rendez-vous avec les services municipaux."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Link href="/services/appointments" className="card group flex items-center gap-4 p-5 transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-navy text-white shadow-sm">
             <CalendarDays className="h-6 w-6" />
@@ -56,7 +56,7 @@ export default async function ServicesPage() {
       </div>
 
       <h2 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-muted">Catégories de démarches</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {SERVICE_CATEGORIES.map((c) => (
           <Link key={c.id} href={`/services/${c.slug}`} className="card group flex flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
             <div className="flex items-center gap-3">

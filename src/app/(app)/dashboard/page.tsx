@@ -50,13 +50,13 @@ export default async function DashboardPage() {
       </section>
 
       {/* Accès rapide aux modules */}
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <QuickCard href="/account" icon="user" index="01" title="Mon compte" desc="Profil, adresse et documents officiels." />
         <QuickCard href="/services" icon="scroll" index="02" title="Service public" desc="Démarches et prise de rendez-vous." />
         <QuickCard href="/transport" icon="bus" index="03" title="Transport" desc="Abonnements, tickets et NFC Express." />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Prochains rendez-vous */}
         <Card>
           <CardHeader className="flex-row items-center justify-between">

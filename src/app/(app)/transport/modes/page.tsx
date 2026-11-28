@@ -14,7 +14,7 @@ export default function TransportModesPage() {
         description="Le réseau municipal accessible avec vos tickets et abonnements CiteConnect."
         back={{ href: '/transport', label: 'Transport' }}
       />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {TRANSPORT_MODES.map((m) => (
           <Card key={m.id}>
             <CardHeader>

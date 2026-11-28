@@ -47,7 +47,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
       {procedures.length === 0 ? (
         <EmptyState icon={<Icon name={c.icon} className="h-5 w-5" />} title="Aucune démarche disponible" description="Revenez prochainement, de nouvelles démarches seront ajoutées." />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {procedures.map((p) => (
             <Link key={p.id} href={`/services/procedures/${p.id}`} className="card group flex flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
               <div className="flex items-start justify-between gap-3">

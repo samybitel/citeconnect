@@ -109,7 +109,7 @@ export function TicketsManager({ products }: { products: Product[] }) {
     <div className="space-y-8">
       <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Acheter un ticket</h2>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {products.map((p) => (
             <Card key={p.id}>
               <CardContent className="flex h-full flex-col p-5">
@@ -132,7 +132,7 @@ export function TicketsManager({ products }: { products: Product[] }) {
             Aucun ticket valide. Achetez un ticket pour commencer à voyager.
           </p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {active.map((t) => (
               <Card key={t.id}>
                 <CardContent className="p-5">

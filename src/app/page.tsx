@@ -14,10 +14,10 @@ export default async function LandingPage() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
         <Brand />
         <div className="flex items-center gap-2">
-          <Link href="/login" className="focus-ring rounded-xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#172138]">
+          <Link href="/login" className="focus-ring hidden rounded-xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 sm:block dark:text-slate-300 dark:hover:bg-[#172138]">
             Se connecter
           </Link>
-          <Link href="/register" className="focus-ring rounded-xl bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-700">
+          <Link href="/register" className="focus-ring rounded-xl bg-brand-600 px-3 py-2 text-xs font-medium text-white shadow-sm hover:bg-brand-700 sm:px-4 sm:text-sm">
             Créer un compte
           </Link>
         </div>
@@ -49,13 +49,13 @@ export default async function LandingPage() {
           </p>
         </div>
 
-        <div className="mt-14 grid gap-4 sm:grid-cols-3">
+        <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <ModuleCard index="01" title="Mon compte" icon="user" desc="Profil, adresse et documents officiels regroupés dans un espace personnel sécurisé." />
           <ModuleCard index="02" title="Service public" icon="scroll" desc="État civil, urbanisme, logement, affaires scolaires et prise de rendez-vous." />
           <ModuleCard index="03" title="Transport" icon="bus" desc="Abonnements, tickets et validation sans contact sur tout le réseau." />
         </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Sécurisé" desc="Données chiffrées, documents privés et sessions protégées." />
           <Feature icon={<Smartphone className="h-5 w-5" />} title="Mobile d’abord" desc="Une interface pensée pour le smartphone, responsive partout." />
           <Feature icon={<Sparkles className="h-5 w-5" />} title="Simple" desc="Chaque action est identifiable, en un minimum de clics." />

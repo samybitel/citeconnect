@@ -110,7 +110,7 @@ export function NfcSimulator() {
         <strong>Simulation NFC Express.</strong> Aucune transaction réelle n’est effectuée : cette interface reproduit le comportement d’une validation sans contact à des fins de démonstration.
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Zone de validation */}
         <Card>
           <CardContent className="flex flex-col items-center gap-5 p-6">
