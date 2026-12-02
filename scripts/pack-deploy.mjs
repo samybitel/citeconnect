@@ -55,6 +55,16 @@ copy('public', 'public');
 copy('src', 'src');
 copy('prisma', 'prisma');
 
+// .next/standalone peut conserver les traces d'une exécution antérieure (documents privés
+// écrits dans ./storage, artefacts du prototype) : le paquet ne doit jamais les emporter.
+for (const junk of ['storage', 'prototype-flutter']) {
+  const target = path.join(outDir, junk);
+  if (existsSync(target)) {
+    rmSync(target, { recursive: true, force: true });
+    console.log(`[pack] retiré du paquet : ${junk}`);
+  }
+}
+
 writeFileSync(
   path.join(outDir, 'DEMARRAGE.txt'),
   [
