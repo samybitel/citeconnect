@@ -165,8 +165,10 @@ rien à approuver : la commande suivante, `npm run db:generate`, fait précisém
 que ces scripts n'ont pas fait. La seule chose à ne pas sauter reste `db:generate` — sans
 lui, le site ne démarre pas.
 
-`npm run db:seed` lit directement le fichier `.env` : sans lui, cette commande échoue.
-Tu peux relancer `db:seed` quand tu veux, il remet les comptes de démonstration à zéro.
+`npm run db:seed` lit directement le fichier `.env` : sans lui, cette commande échoue. Elle n'est
+d'ailleurs **pas obligatoire** : dès que `DEMO_PASSWORD` est rempli, le site installe le catalogue
+et crée le compte de démonstration tout seul au premier démarrage. On relance `db:seed` quand on
+veut remettre ces comptes à zéro.
 
 ### Étape 4 — lancer et ouvrir le site
 
@@ -185,8 +187,9 @@ mot de passe : le DEMO_PASSWORD que tu viens de mettre dans .env
 ```
 
 La page de connexion affiche elle-même ce couple tant que `DEMO_PASSWORD` est défini (case par
-case « Compte de démonstration »). Si tu vides cette variable, le compte de démo n'est plus créé
-au seed et la page n'affiche plus rien : c'est le comportement voulu pour une mise en ligne.
+case « Compte de démonstration »). Si tu vides cette variable, le compte de démo n'est plus créé —
+ni au seed, ni au démarrage — et la page n'affiche plus rien : c'est le comportement voulu pour une
+mise en ligne.
 
 Le tableau de bord doit montrer des rendez-vous, un abonnement et des notifications.
 Pour **arrêter** le site : `Ctrl` + `C` dans le terminal. Il faut relancer `npm run dev`

@@ -44,7 +44,8 @@ env:
   # des valeurs littérales. Les secrets se déclarent dans l'app elle même :
   #   dashboard → Settings → Environment Vars → Add variable → Save and Redeploy
   #   ou  wasmer app secrets create DEMO_PASSWORD "…"   (wasmer app secrets list / reveal / delete)
-  # Tant que DEMO_PASSWORD / TEST_PASSWORD n'existent pas, le seed ne crée pas ces comptes et la
-  # page de connexion n'affiche aucune astuce.
+  # DEMO_PASSWORD / TEST_PASSWORD absents = comptes de démonstration non créés, et aucune astuce
+  # sur la page de connexion. Dès qu'ils existent, le redéploiement suivant les crée tout seul
+  # (Wasmer ne donne pas de shell pour lancer le seed) et l'astuce réapparaît.
   # DEMO_PASSWORD: ""   # à créer comme secret, jamais écrit ici
   # TEST_PASSWORD: ""

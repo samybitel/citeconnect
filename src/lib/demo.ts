@@ -1,6 +1,7 @@
 // Pas de `server-only` ici : prisma/seed.ts l'importe aussi, et ce module est exécuté hors
 // de Next. Il ne lit que l'environnement, donc l'appeler depuis un composant client ne
 // renverrait rien à exploiter (process.env y est vide).
+import { autoSeed } from './autoseed';
 import { DEMO_ACCOUNT, TEST_ACCOUNT } from './constants';
 
 export type DemoLogin = { email: string; password: string };
@@ -27,5 +28,9 @@ export function testLogin(): DemoLogin | null {
  * reste réservé au seed et aux routes serveur.
  */
 export function demoEmail(): string | null {
-  return process.env.DEMO_PASSWORD ? DEMO_ACCOUNT.email : null;
+  if (!process.env.DEMO_PASSWORD) return null;
+  // La page de connexion est très souvent la première requête du site : c'est ici que la
+  // préparation doit démarrer, avant qu'une route serveur n'ait touché la base.
+  autoSeed();
+  return DEMO_ACCOUNT.email;
 }

@@ -126,8 +126,10 @@ Ouvre `.env` (avec `nano .env`) et renseigne :
   - avec un nom de domaine en HTTPS : `https://citeconnect.mondomaine.fr`
 - `DEMO_MODE=true` pour garder les badges « Fictif » et le compte de démo (projet hackathon).
 - `DEMO_PASSWORD=` / `TEST_PASSWORD=` : les mots de passe des deux comptes de démonstration.
-  Laisse-les vides et ces comptes ne sont tout simplement pas créés.
-- `SEED_ON_START=false` (on seed une seule fois à la main, voir plus bas).
+  Laisse-les vides et ces comptes ne sont pas créés. Dès qu'ils sont renseignés, le site installe
+  le catalogue et crée les comptes **tout seul au démarrage suivant**.
+- `SEED_ON_START=false` pour ne pas écraser les comptes à chaque redémarrage (`true` relance le
+  seed complet, qui supprime puis recrée le compte de démo).
 
 Puis construis et démarre :
 
@@ -143,7 +145,19 @@ docker compose logs -f app
 
 Tu dois voir `[entrypoint] … Démarrage de Next.js` puis `✓ Ready`.
 
-### Créer les comptes de démo / test (une seule fois)
+### Créer les comptes de démo / test
+
+Normalement, **rien à faire** : dès que `DEMO_PASSWORD` est renseigné, le site installe le
+catalogue (démarches, forfaits, billets) puis crée le compte de démonstration au premier
+démarrage — et le compte de test si `TEST_PASSWORD` est renseigné lui aussi. Les journaux
+l'affichent :
+
+```
+Compte de démonstration prêt : demo@citeconnect.fr
+```
+
+Si tu veux repartir de zéro (le seed supprime puis recrée le compte de démo avec ses données
+fictives), relance-le à la main :
 
 ```bash
 docker compose exec app tsx prisma/seed.ts
@@ -264,9 +278,12 @@ créer les tables, une fois. Deux façons de faire :
 
 - si le serveur a Internet : `npx prisma@6 db push --skip-generate`, depuis `deploy/` ;
 - sinon, depuis **ton** ordinateur : mets l'accès de la base en ligne dans le `.env` du projet
-  (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`), puis `npm run db:push`
-  (et `npm run db:seed` pour les données de démo). La base est distante, donc le CLI n'a pas
-  besoin d'être sur le serveur.
+  (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`), puis `npm run db:push`.
+  La base est distante, donc le CLI n'a pas besoin d'être sur le serveur.
+
+Les **données** n'ont plus besoin de ce CLI : si `DEMO_MODE=true` et que `DEMO_PASSWORD` est
+déclaré, le site installe le catalogue et crée le compte de démonstration dès son premier
+démarrage. `npm run db:seed` ne sert plus qu'à réinitialiser ces comptes.
 
 Sur le serveur, il ne reste qu'une commande :
 
@@ -388,9 +405,14 @@ wasmer app secrets delete DEMO_PASSWORD --force
 
 Les variables utiles en ligne sont donc : `APP_URL`, `SESSION_*`, `BCRYPT_ROUNDS`,
 `STORAGE_DIR`, `DEMO_MODE`, `DB_TLS` (déjà écrites dans `app.yaml`, car non sensibles) +
-`DEMO_PASSWORD`, `TEST_PASSWORD` (à créer comme secrets ci-dessus). Tant que `DEMO_PASSWORD`
-n'existe pas, le compte de démonstration n'est pas créé et la page de connexion n'affiche
-que `Créer un compte`.
+`DEMO_PASSWORD`, `TEST_PASSWORD` (à créer comme secrets ci-dessus).
+
+Wasmer ne donne **aucun accès shell** : impossible d'y lancer le seed. C'est donc le site qui
+s'en charge. Dès que `DEMO_PASSWORD` existe, le prochain redémarrage installe le catalogue et
+crée `demo@citeconnect.fr` avec ce mot de passe ; la page de connexion affiche alors l'astuce du
+compte de démonstration. Sans `DEMO_PASSWORD`, rien n'est créé et la page n'affiche que
+`Créer un compte`. Pour forcer l'opération, redéploie (ou `wasmer app restart citeconnect`), puis
+regarde les journaux de l'app.
 
 `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` : **rien à déclarer**, Wasmer
 injecte ces cinq variables tout seul quand `capabilities.database` est activé.

@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
+import { autoSeed } from './autoseed';
 import { resolvePgPoolConfig, warnAboutTls } from './database-url';
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient; pgPool?: pg.Pool };
@@ -21,3 +22,8 @@ export const prisma =
   });
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+
+// Le simple fait de toucher la base lance la préparation (catalogue + comptes de démonstration) :
+// un hébergeur sans shell ni accès CLI — Wasmer Edge, le paquet deploy/ — n'a donc rien à exécuter
+// à la main. autoSeed() ne tourne qu'une fois par processus et ne bloque aucune requête.
+autoSeed();
