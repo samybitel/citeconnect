@@ -107,15 +107,14 @@ class AuthLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        gradient: DesignTokens.primaryGradient,
-        borderRadius: BorderRadius.circular(size * 0.32),
-        boxShadow: DesignTokens.softShadow,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.32),
+      child: Image.asset(
+        'assets/brand/citeconnect_logo.png',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
       ),
-      child: Icon(Icons.directions_transit_rounded, color: Colors.white, size: size * 0.52),
     );
   }
 }
