@@ -55,21 +55,25 @@ export function initials(firstName: string, lastName: string) {
 
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+/**
+ * Tirage via `crypto.getRandomValues` (disponible dans Node et le navigateur, ce fichier
+ * est importé par des composants client) : `Math.random()` n'est pas imprévisible, donc
+ * un ticket ou une référence devinable peut être reproduit par un tiers.
+ */
+function securePick(alphabet: string, length: number) {
+  const bytes = new Uint8Array(length);
+  globalThis.crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < length; i++) out += alphabet[bytes[i] % alphabet.length];
+  return out;
+}
+
 export function genReference(prefix: string) {
-  const year = new Date().getFullYear();
-  let suffix = '';
-  for (let i = 0; i < 6; i++) {
-    suffix += REF_ALPHABET[Math.floor(Math.random() * REF_ALPHABET.length)];
-  }
-  return `${prefix}-${year}-${suffix}`;
+  return `${prefix}-${new Date().getFullYear()}-${securePick(REF_ALPHABET, 6)}`;
 }
 
 export function genTicketCode() {
-  let code = '';
-  for (let i = 0; i < 16; i++) {
-    code += Math.floor(Math.random() * 10).toString();
-  }
-  return code;
+  return securePick('0123456789', 16);
 }
 
 export function maskDocumentNumber(value?: string | null) {

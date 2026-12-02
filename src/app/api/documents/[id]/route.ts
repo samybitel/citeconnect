@@ -4,6 +4,7 @@ import { apiUser } from '@/lib/auth';
 import { audit, getClientIp, isSameOrigin } from '@/lib/security';
 import { notify } from '@/lib/notifications';
 import { deleteDocument } from '@/lib/storage';
+import { hideDocNumber } from '@/lib/uploads';
 import { ApiError, ok, route, unauthorized } from '@/lib/api';
 
 export const runtime = 'nodejs';
@@ -20,7 +21,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     if (!user) return unauthorized();
     const { id } = await params;
     const doc = await ownedDoc(user.id, id);
-    return ok({ document: doc });
+    return ok({ document: hideDocNumber(doc) });
   });
 }
 

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CalendarDays, FileText, Hash } from 'lucide-react';
-import { requireUser } from '@/lib/auth';
+import { getSessionUser, requireUser } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { categoryById } from '@/lib/constants';
 import { formatDate, formatDateTime } from '@/lib/utils';
@@ -20,9 +20,16 @@ const DATA_LABELS: Record<string, string> = {
   demandeur: 'Demandeur',
 };
 
+// generateMetadata s'exécute avant le corps de la page : sans garde, l'identifiant d'un
+// dossier d'un autre usager suffisait à faire apparaître l'intitulé dans le titre de l'onglet.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const d = await prisma.dossier.findUnique({ where: { id }, include: { procedure: true } });
+  const user = await getSessionUser();
+  if (!user) return { title: 'Dossier' };
+  const d = await prisma.dossier.findFirst({
+    where: { id, userId: user.id },
+    select: { procedure: { select: { title: true } } },
+  });
   return { title: d ? d.procedure.title : 'Dossier' };
 }
 

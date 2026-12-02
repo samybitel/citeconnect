@@ -22,7 +22,10 @@ export async function api<T = unknown>(path: string, init?: RequestInit): Promis
 }
 
 export function errorMessage(e: unknown) {
+  // Seules les erreurs fabriquées par l'API portent un message destiné au visiteur.
+  // Afficher `e.message` pour n'importe quelle erreur expose des détails techniques
+  // (anglophones) venus de l'intérieur : `TypeError: Failed to fetch`, échecs de parsing...
   if (e instanceof ClientApiError) return e.message;
-  if (e instanceof Error) return e.message;
+  if (e instanceof TypeError) return 'Connexion impossible. Vérifiez votre réseau.';
   return 'Une erreur est survenue.';
 }

@@ -31,6 +31,15 @@ export async function parseBody(req: Request): Promise<unknown> {
   }
 }
 
+/** Un Content-Type autre que multipart est une erreur client, pas un plantage. */
+export async function parseForm(req: Request): Promise<FormData> {
+  try {
+    return await req.formData();
+  } catch {
+    throw new ApiError(400, 'Formulaire de dépôt invalide.');
+  }
+}
+
 export function validate<S extends ZodTypeAny>(schema: S, data: unknown): Infer<S> {
   const result = schema.safeParse(data);
   if (!result.success) {
@@ -46,14 +55,40 @@ export function validate<S extends ZodTypeAny>(schema: S, data: unknown): Infer<
 
 type Handler = () => Promise<Response>;
 
-/** Enveloppe les routes API : gestion uniforme des erreurs. */
+/**
+ * En-têtes de toutes les réponses API. Ils ne viennent plus de next.config :
+ * la route qui renvoie un document doit pouvoir être encadrée par notre propre page
+ * (aperçu PDF), ce que le `frame-ancestors 'none'` global interdisait.
+ * Une route peut poser sa valeur : on n'écrase jamais un en-tête déjà présent.
+ */
+const API_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Cache-Control': 'no-store',
+};
+
+function applyApiHeaders(res: Response) {
+  for (const [key, value] of Object.entries(API_HEADERS)) {
+    if (!res.headers.has(key)) res.headers.set(key, value);
+  }
+  return res;
+}
+
+/** Enveloppe les routes API : en-têtes de sécurité et erreurs normalisées. */
 export async function route(handler: Handler): Promise<Response> {
   try {
-    return await handler();
+    return applyApiHeaders(await handler());
   } catch (e) {
-    if (e instanceof ApiError) return fail(e.message, e.status, e.issues);
-    if (e instanceof ZodError) return fail(e.issues[0]?.message ?? 'Données invalides.', 400);
-    console.error('[API]', e);
-    return fail('Une erreur interne est survenue.', 500);
+    if (e instanceof ApiError) return applyApiHeaders(fail(e.message, e.status, e.issues));
+    if (e instanceof ZodError) return applyApiHeaders(fail(e.issues[0]?.message ?? 'Données invalides.', 400));
+    // Rien de l'erreur n'est renvoyé au client ni écrit tel quel : une trace Prisma
+    // peut contenir la requête SQL et les valeurs recherchées.
+    const name = e instanceof Error ? e.constructor.name : 'Erreur';
+    const code = (e as { code?: string } | null)?.code ?? '';
+    console.error(`[API] erreur interne (${name}${code ? ` ${code}` : ''})`);
+    return applyApiHeaders(fail('Une erreur interne est survenue.', 500));
   }
 }

@@ -10,6 +10,7 @@ import { FieldError, Input, Label } from '@/components/ui/Input';
 import { PageLoader } from '@/components/ui/Spinner';
 import { api, ClientApiError, errorMessage } from '@/lib/client';
 import { DEMO_ACCOUNT } from '@/lib/constants';
+import { safeNext } from '@/lib/redirect';
 
 export default function LoginPage() {
   return (
@@ -22,7 +23,7 @@ export default function LoginPage() {
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get('next') || '/dashboard';
+  const next = safeNext(params.get('next'));
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

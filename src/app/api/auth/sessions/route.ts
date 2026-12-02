@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
-import { apiUser, destroyAllSessions, getSessionToken } from '@/lib/auth';
+import { apiUser, destroyAllSessions, getSessionToken, sessionKey } from '@/lib/auth';
 import { audit, getClientIp, isSameOrigin } from '@/lib/security';
 import { ApiError, ok, route, unauthorized } from '@/lib/api';
 
@@ -9,6 +9,7 @@ export async function GET() {
     const user = await apiUser();
     if (!user) return unauthorized();
     const token = await getSessionToken();
+    const currentKey = token ? sessionKey(token) : null;
     const sessions = await prisma.session.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' },
@@ -17,7 +18,7 @@ export async function GET() {
     return ok({
       sessions: sessions.map((s) => ({
         id: s.id.slice(-8),
-        current: s.id === token,
+        current: s.id === currentKey,
         createdAt: s.createdAt,
         expiresAt: s.expiresAt,
         userAgent: s.userAgent,

@@ -2,33 +2,117 @@ import 'server-only';
 import type { NextRequest } from 'next/server';
 import { prisma } from './db';
 
-export function getClientIp(req: NextRequest | Request) {
-  const fwd = req.headers.get('x-forwarded-for');
-  if (fwd) return fwd.split(',')[0].trim();
-  return req.headers.get('x-real-ip') ?? 'local';
+const MAX_BUCKET_COUNT = 50_000;
+const SWEEP_INTERVAL_MS = 60_000;
+
+type Bucket = { count: number; resetAt: number; limit: number };
+const buckets = new Map<string, Bucket>();
+let lastSweep = 0;
+
+/**
+ * Vide les fenêtres écoulées : sans ça, chaque IP testée laissait une entrée
+ * indéfiniment dans la Map (fuite mémoire sur un process qui tourne des semaines).
+ */
+function sweep(now: number) {
+  if (buckets.size < MAX_BUCKET_COUNT && now - lastSweep < SWEEP_INTERVAL_MS) return;
+  lastSweep = now;
+  for (const [key, bucket] of buckets) {
+    if (bucket.resetAt <= now) buckets.delete(key);
+  }
+}
+
+function bucket(key: string, limit: number, windowMs: number): Bucket | null {
+  const now = Date.now();
+  sweep(now);
+  const existing = buckets.get(key);
+  if (existing && existing.resetAt > now) return existing;
+  // Table pleine et rien à purger : on refuse plutot que de laisser filer sans limite.
+  if (!existing && buckets.size >= MAX_BUCKET_COUNT) return null;
+  return { count: 0, resetAt: now + windowMs, limit };
+}
+
+/** Consomme un point ; au-delà de la limite, la fenêtre est repoussée à chaque nouvelle tentative. */
+export function rateLimit(key: string, limit: number, windowMs: number, weight = 1): boolean {
+  const current = bucket(key, limit, windowMs);
+  if (!current) return false;
+  if (current.count >= current.limit) {
+    current.resetAt += windowMs * weight;
+    buckets.set(key, current);
+    return false;
+  }
+  current.count += weight;
+  buckets.set(key, current);
+  return true;
+}
+
+/** Même chose sans consommer : permet de ne pénaliser que les tentatives échouées. */
+export function isThrottled(key: string, limit: number, windowMs: number) {
+  const current = bucket(key, limit, windowMs);
+  return !current || current.count >= limit;
+}
+
+const IP_V6 = /^[0-9a-fA-F:.]+$/;
+
+function isIp(value: string) {
+  if (!value || value.length > 45) return false;
+  if (value.includes(':')) return IP_V6.test(value);
+  const octets = value.split('.');
+  return octets.length === 4 && octets.every((o) => /^\d{1,3}$/.test(o) && Number(o) <= 255);
 }
 
 /**
- * Défense CSRF : vérifie que l'origine de la requête correspond à l'hôte.
- * Combinée aux cookies SameSite=Lax, elle bloque les soumissions cross-site.
+ * Adresse réelle du visiteur.
+ * `X-Forwarded-For` est une liste : le client contrôle le premier élément, le proxy
+ * frontal (Wasmer) ajoute en dernier l'adresse de la connexion qu'il voit.
+ * Prendre le premier élément permettait de choisir son own bucket et donc de
+ * contourner entièrement l'anti-brute-force.
+ */
+export function getClientIp(req: NextRequest | Request) {
+  const chain = (req.headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  for (let i = chain.length - 1; i >= 0; i--) {
+    if (isIp(chain[i])) return chain[i];
+  }
+  const real = (req.headers.get('x-real-ip') ?? '').trim();
+  if (isIp(real)) return real;
+  return 'local';
+}
+
+function normalizeHost(value?: string | null) {
+  if (!value) return null;
+  let host = value.trim().toLowerCase();
+  if (!host) return null;
+  if (!/^https?:\/\//.test(host)) host = `https://${host}`;
+  try {
+    const parsed = new URL(host).host;
+    return parsed.replace(/:(80|443)$/, '');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Défense CSRF : la requête doit venir de la même origine que celle qui sert le site.
+ * Fail closed : sans `Origin` ni `Referer`, on refuse. Un navigateur envoie toujours
+ * `Origin` sur POST/PUT/PATCH/DELETE ; son absence signifie un client non standard
+ * (curl, script) ou une tentative de contournement.
  */
 export function isSameOrigin(req: NextRequest | Request) {
-  const origin = req.headers.get('origin');
-  const host = req.headers.get('host');
-  if (!origin) {
-    const referer = req.headers.get('referer');
-    if (!referer) return true;
-    try {
-      return new URL(referer).host === host;
-    } catch {
-      return false;
-    }
+  const requestHost = normalizeHost(req.headers.get('host'));
+  if (!requestHost) return false;
+  const allowed = new Set<string>([requestHost]);
+  const configured = process.env.APP_URL ? normalizeHost(process.env.APP_URL) : null;
+  if (configured) allowed.add(configured);
+  for (const extra of (process.env.ALLOWED_ORIGINS ?? '').split(',')) {
+    const host = normalizeHost(extra);
+    if (host) allowed.add(host);
   }
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
+  const source = req.headers.get('origin') ?? req.headers.get('referer');
+  if (!source) return false;
+  const host = normalizeHost(source);
+  return host !== null && allowed.has(host);
 }
 
 export async function audit(opts: {
@@ -52,29 +136,9 @@ export async function audit(opts: {
         metadata: (opts.metadata ?? undefined) as never,
       },
     });
-  } catch {
-    // L'audit ne doit jamais bloquer l'opération métier.
+  } catch (e) {
+    // L'audit ne doit jamais bloquer l'opération métier, mais un journal qui échoue
+    // en silence n'est plus un journal : on trace la panne (sans donner de données).
+    console.error('[AUDIT] écriture impossible:', (e as Error)?.name ?? 'Erreur');
   }
-}
-
-// Limitation de débit simple en mémoire (par IP + action).
-const buckets = new Map<string, { count: number; resetAt: number }>();
-const MAX_BUCKETS = 10000;
-
-export function rateLimit(key: string, limit: number, windowMs: number) {
-  const now = Date.now();
-  const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt < now) {
-    if (!bucket && buckets.size >= MAX_BUCKETS) {
-      for (const [bucketKey, candidate] of buckets) {
-        if (candidate.resetAt <= now) buckets.delete(bucketKey);
-      }
-      if (buckets.size >= MAX_BUCKETS) return false;
-    }
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
-  }
-  if (bucket.count >= limit) return false;
-  bucket.count += 1;
-  return true;
 }
