@@ -53,11 +53,17 @@ export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const nonce = self.btoa(self.crypto.randomUUID());
 
+  const csp = buildCsp(nonce);
+
   const headers = new Headers(req.headers);
   headers.set('x-nonce', nonce);
+  // Next va chercher le nonce de SES scripts inline (la charge RSC) dans l'en-tête CSP
+  // de la requête, jamais dans celui de la réponse. Sans cette copie, ses <script>
+  // partent sans nonce, la CSP les bloque et la page reste blanche.
+  headers.set('content-security-policy', csp);
 
   const res = NextResponse.next({ request: { headers } });
-  res.headers.set('Content-Security-Policy', buildCsp(nonce));
+  res.headers.set('Content-Security-Policy', csp);
   for (const [key, value] of Object.entries(HARDENING)) res.headers.set(key, value);
   // En HTTPS seulement (Wasmer termine le TLS) : un HSTS envoyé sur HTTP est ignoré.
   res.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
