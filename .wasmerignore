@@ -20,6 +20,9 @@ citeconnect-deploy.zip
 /tools
 /downloads
 
+# Prototype mobile (Dart) : ne tourne pas sur Wasmer, inutile dans le paquet
+/prototype-flutter
+
 # Documents privés : jamais téléversés
 /storage
 
