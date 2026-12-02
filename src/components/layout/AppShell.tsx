@@ -7,6 +7,7 @@ import { Bell, LogOut, Moon, ShieldCheck, Sun, User as UserIcon } from 'lucide-r
 import { APP_NAME } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { Icon } from '@/components/icons';
+import { BrandMark } from '@/components/BrandMark';
 import { Avatar } from '@/components/ui/Avatar';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import { api } from '@/lib/client';
@@ -56,7 +57,7 @@ export function AppShell({ user, unread, children }: { user: ShellUser; unread: 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col border-r border-slate-200/80 bg-white dark:border-[#1c2740] dark:bg-[#0d1526] lg:flex">
         <Link href="/dashboard" className="flex items-center gap-2.5 px-5 py-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-navy text-white shadow-sm">
-            <Icon name="home" className="h-5 w-5" />
+            <BrandMark className="h-5 w-5" />
           </div>
           <span className="text-lg font-bold tracking-tight text-navy dark:text-white">{APP_NAME}</span>
         </Link>
@@ -129,7 +130,7 @@ export function AppShell({ user, unread, children }: { user: ShellUser; unread: 
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:px-8">
             <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-navy text-white">
-                <Icon name="home" className="h-4 w-4" />
+                <BrandMark className="h-4 w-4" />
               </div>
               <span className="text-base font-bold text-navy dark:text-white">{APP_NAME}</span>
             </Link>

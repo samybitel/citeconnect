@@ -1,13 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
     <linearGradient id="cc" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3b6cf3"/>
-      <stop offset="1" stop-color="#0b2545"/>
+      <stop offset="0" stop-color="#8ab7de"/>
+      <stop offset="1" stop-color="#3277b5"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#cc)"/>
-  <g transform="translate(13 13) scale(1.583)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-    <polyline points="9 22 9 12 15 12 15 22"/>
+  <rect width="64" height="64" rx="16" fill="url(#cc)"/>
+
+  <!-- Mairie : fronton, colonnes, socle -->
+  <g fill="#ffffff">
+    <path d="M32 12 47 21H17z"/>
   </g>
+  <g stroke="#ffffff" stroke-width="3.4" stroke-linecap="round">
+    <path d="M20 23v9M32 23v9M44 23v9"/>
+    <path d="M16 34h32"/>
+  </g>
+
+  <!-- Transport : courbe en C + arrêt -->
+  <g fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round">
+    <path d="M18 50c6-6 22-6 28 0"/>
+  </g>
+  <circle cx="45" cy="49" r="4.6" fill="#ffffff"/>
+  <circle cx="45" cy="49" r="2" fill="#3277b5"/>
 </svg>

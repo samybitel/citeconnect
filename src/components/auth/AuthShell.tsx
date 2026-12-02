@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { APP_NAME, APP_SLOGAN } from '@/lib/constants';
 import { Icon } from '@/components/icons';
+import { BrandMark } from '@/components/BrandMark';
 import { useTheme } from '@/components/ui/ThemeProvider';
 
 export function AuthShell({
@@ -27,7 +28,7 @@ export function AuthShell({
         <div className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-white/5" />
         <Link href="/" className="relative flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
-            <Icon name="home" className="h-5 w-5" />
+            <BrandMark className="h-5 w-5" />
           </div>
           <span className="text-xl font-bold tracking-tight">{APP_NAME}</span>
         </Link>
@@ -61,7 +62,7 @@ export function AuthShell({
           <div className="mb-8 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2 lg:hidden">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-navy text-white">
-                <Icon name="home" className="h-5 w-5" />
+                <BrandMark className="h-5 w-5" />
               </div>
               <span className="text-lg font-bold text-navy dark:text-white">{APP_NAME}</span>
             </Link>
