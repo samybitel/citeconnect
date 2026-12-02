@@ -53,8 +53,7 @@ copy(path.join('.next', 'standalone'), '.');
 copy(path.join('.next', 'static'), path.join('.next', 'static'));
 copy('public', 'public');
 copy('src', 'src');
-copy(path.join('prisma', 'schema.prisma'), path.join('prisma', 'schema.prisma'));
-copy(path.join('prisma', 'seed.ts'), path.join('prisma', 'seed.ts'));
+copy('prisma', 'prisma');
 
 writeFileSync(
   path.join(outDir, 'DEMARRAGE.txt'),
