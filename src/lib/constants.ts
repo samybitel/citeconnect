@@ -3,10 +3,12 @@ import type { ServiceCategory, TransportMode } from '@prisma/client';
 export const APP_NAME = 'CiteConnect';
 export const APP_SLOGAN = 'Les services de la ville à portée de main.';
 
+// Identités de démonstration : le mot de passe n'est PAS ici. Il vient de l'environnement
+// (DEMO_PASSWORD / TEST_PASSWORD), voir src/lib/demo.ts. Un compte sans mot de passe défini
+// n'est pas créé au seed et l'interface ne propose pas l'astuce.
 export const DEMO_ACCOUNT = {
   email: 'demo@citeconnect.fr',
   username: 'camille.martin',
-  password: 'Demo1234!',
   firstName: 'Camille',
   lastName: 'Martin',
 };
@@ -14,7 +16,6 @@ export const DEMO_ACCOUNT = {
 export const TEST_ACCOUNT = {
   email: 'test@citeconnect.fr',
   username: 'jean.dupont',
-  password: 'Test1234!',
   firstName: 'Jean',
   lastName: 'Dupont',
 };

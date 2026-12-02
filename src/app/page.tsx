@@ -3,11 +3,13 @@ import { redirect } from 'next/navigation';
 import { ArrowRight, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import { getSessionUser } from '@/lib/auth';
 import { APP_NAME, APP_SLOGAN } from '@/lib/constants';
+import { demoEmail } from '@/lib/demo';
 import { Icon } from '@/components/icons';
 
 export default async function LandingPage() {
   const user = await getSessionUser();
   if (user) redirect('/dashboard');
+  const demo = demoEmail();
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-brand-50 via-white to-white dark:from-[#0b1428] dark:via-[#090e1a] dark:to-[#090e1a]">
@@ -44,9 +46,9 @@ export default async function LandingPage() {
               J’ai déjà un compte
             </Link>
           </div>
-          {process.env.NODE_ENV !== 'production' && (
+          {demo && (
             <p className="mt-4 text-xs text-muted">
-              Démonstration : <span className="font-medium">demo@citeconnect.fr</span> · <span className="font-medium">Demo1234!</span>
+              Démonstration : <span className="font-medium">{demo}</span> — mot de passe fourni avec le déploiement.
             </p>
           )}
         </div>

@@ -31,7 +31,18 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-citeconnect}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-citeconnect}?schema=public
+      # Variables discrètes : aucune URL « utilisateur:motdepasse@hôte » écrite ici.
+      # C'est l'application qui assemble sa connexion (src/lib/database-url.ts), et la CLI
+      # Prisma passe par scripts/db-cli.mjs pour recomposer son URL en mémoire.
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-citeconnect}
+      DB_USERNAME: ${POSTGRES_USER:-citeconnect}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env}
+      # "db" est sur le réseau privé des conteneurs de ce serveur : pas de TLS (l'image
+      # PostgreSQL officielle n'est pas initialisée avec ssl). Mets DB_TLS=verify dans .env si
+      # tu pointes vers une PostgreSQL externe.
+      DB_TLS: ${DB_TLS:-disable}
       APP_URL: ${APP_URL:-http://localhost:3000}
       APP_NAME: ${APP_NAME:-CiteConnect}
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-cc_session}
@@ -40,6 +51,8 @@ services:
       STORAGE_DIR: /app/storage
       DEMO_MODE: ${DEMO_MODE:-true}
       SEED_ON_START: ${SEED_ON_START:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      TEST_PASSWORD: ${TEST_PASSWORD:-}
       PORT: "3000"
     ports:
       - "${APP_PORT:-3000}:3000"

@@ -34,3 +34,17 @@ env:
   BCRYPT_ROUNDS: "12"
   STORAGE_DIR: "/data"
   DEMO_MODE: "true"
+  # Chiffrement de la base : activé ici, car la base managée est hors du conteneur de l'app.
+  # 'accept-invalid' = TLS + pas de contrôle de la chaîne de confiance, parce que Wasmer Edge
+  # signe sa base avec une autorité de certification privée, que ni Node ni `pg` ne connaissent
+  # (docs.wasmer.io → Edge → Databases). C'est explicite et réversible : repasser sur 'verify'
+  # dès que l'autorité racine est publiée. Ailleurs (VPS, localhost), voir .env.example.
+  DB_TLS: "accept-invalid"
+  # PAS de mot de passe dans ce fichier : app.yaml est commité, et son bloc env: n'accepte que
+  # des valeurs littérales. Les secrets se déclarent dans l'app elle même :
+  #   dashboard → Settings → Environment Vars → Add variable → Save and Redeploy
+  #   ou  wasmer app secrets create DEMO_PASSWORD "…"   (wasmer app secrets list / reveal / delete)
+  # Tant que DEMO_PASSWORD / TEST_PASSWORD n'existent pas, le seed ne crée pas ces comptes et la
+  # page de connexion n'affiche aucune astuce.
+  # DEMO_PASSWORD: ""   # à créer comme secret, jamais écrit ici
+  # TEST_PASSWORD: ""

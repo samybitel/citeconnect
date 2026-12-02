@@ -67,12 +67,18 @@ class _Attempt {
 /// avec PBKDF2-SHA256 et sel aléatoire, limitation des tentatives. Cette
 /// protection ne remplace pas une authentification serveur en production.
 class AuthController extends ChangeNotifier {
-  AuthController({AuthUser? session, DateTime Function()? clock})
-      : _user = session,
-        _now = clock ?? DateTime.now {
-    _credentials[demoEmail] = _hashPassword(demoPassword);
-    _names[demoEmail] = 'Léo Martin';
-    _knownEmails.add(demoEmail);
+  AuthController({
+    AuthUser? session,
+    DateTime Function()? clock,
+    String? demoPassword,
+  })  : _user = session,
+        _now = clock ?? DateTime.now,
+        demoPassword = demoPassword ?? _passwordFromBuild {
+    if (hasDemoAccount) {
+      _credentials[demoEmail] = _hashPassword(this.demoPassword);
+      _names[demoEmail] = 'Léo Martin';
+      _knownEmails.add(demoEmail);
+    }
     if (session != null) {
       _knownEmails.add(session.email);
       _names[session.email] = session.name;
@@ -82,9 +88,18 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  /// Compte de démonstration pré-existant.
+  /// Compte de démonstration pré-existant. Aucun mot de passe n'est écrit dans le
+  /// dépôt : il est fourni à la compilation
+  /// (`flutter run --dart-define=CC_DEMO_PASSWORD=...`), comme pour l'app web, ou
+  /// passé au constructeur. Sans cette valeur, le prototype n'a aucun compte pré-rempli.
   static const String demoEmail = 'demo@citeconnect.fr';
-  static const String demoPassword = 'cite123';
+
+  static const String _passwordFromBuild =
+      String.fromEnvironment('CC_DEMO_PASSWORD');
+
+  final String demoPassword;
+
+  bool get hasDemoAccount => demoPassword.isNotEmpty;
 
   static const int _iterations = 120000;
   static const int _maxAttempts = 5;

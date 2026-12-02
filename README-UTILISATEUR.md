@@ -66,8 +66,13 @@ ton éditeur. Rien ne fonctionne à l'écran dans ce cas, c'est juste pour consu
 
 | Compte | Email | Mot de passe | Intérêt |
 |---|---|---|---|
-| Démo | `demo@citeconnect.fr` | `Demo1234!` | Déjà rempli : rendez-vous, dossiers, abonnement, tickets, documents, notifications |
-| Test | `test@citeconnect.fr` | `Test1234!` | Vierge, pour tester un parcours du début à la fin |
+| Démo | `demo@citeconnect.fr` | celui de `DEMO_PASSWORD` | Déjà rempli : rendez-vous, dossiers, abonnement, tickets, documents, notifications |
+| Test | `test@citeconnect.fr` | celui de `TEST_PASSWORD` | Vierge, pour tester un parcours du début à la fin |
+
+Le mot de passe n'est pas écrit dans le dépôt (il vit dans `.env`, qui n'est jamais envoyé sur
+GitHub). Sur l'installation qui tourne, la page de connexion affiche le couple « email · mot de
+passe » tant que la variable est définie ; si elle est vide, le compte n'existe pas et rien n'est
+affiché — et il reste `Créer un compte`.
 
 **Créer un compte** demande : prénom, nom, email, identifiant, mot de passe, date de
 naissance, et éventuellement un téléphone.

@@ -22,10 +22,9 @@ RUN apt-get update \
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-# Le build ne se connecte pas à la base (toutes les pages applicatives sont dynamiques).
-# Une DATABASE_URL factice suffit pour `prisma generate` et `next build`.
-ARG DATABASE_URL="postgresql://build:build@localhost:5432/build?schema=public"
-ENV DATABASE_URL=$DATABASE_URL
+# Le build ne se connecte pas à la base (toutes les pages applicatives sont dynamiques) :
+# `prisma generate` exige seulement que DATABASE_URL existe, sans jamais s'y connecter.
+ENV DATABASE_URL=postgresql://localhost:5432/build
 RUN npx prisma generate && npm run build
 
 ########## Étape 3 : image d'exécution ##########
@@ -51,6 +50,7 @@ COPY --from=build /app/public ./public
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/src ./src
 COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/scripts/db-cli.mjs ./scripts/db-cli.mjs
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
 
 RUN chmod +x docker-entrypoint.sh \

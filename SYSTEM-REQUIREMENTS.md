@@ -179,7 +179,12 @@ L'interface est **mobile-first** : elle s'adapte du téléphone (barre de naviga
 ### Développement — fichier `.env` (jamais envoyé sur GitHub)
 
 ```
-DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/citeconnect?schema=public"
+DB_HOST="localhost"
+DB_PORT="5432"
+DB_NAME="citeconnect"
+DB_USERNAME="citeconnect"
+DB_PASSWORD="…"          # saisi via \password à l'installation, jamais écrit ailleurs
+DB_TLS=""            # vide = automatique : coupé si la base est sur la même machine
 APP_URL="http://localhost:3000"
 APP_NAME="CiteConnect"
 SESSION_COOKIE_NAME="cc_session"
@@ -187,7 +192,14 @@ SESSION_TTL_DAYS="7"
 BCRYPT_ROUNDS="12"
 STORAGE_DIR="./storage"
 DEMO_MODE="true"
+DEMO_PASSWORD="…"        # vide = compte de démo non créé
+TEST_PASSWORD="…"        # vide = compte de test non créé
 ```
+
+L'application assemble elle-même sa connexion à partir de ces variables
+(`src/lib/database-url.ts`) : aucune URL `utilisateur:motdepasse@hôte` n'est écrite dans un
+fichier. La CLI Prisma, qui n'accepte qu'une URL, la recompose en mémoire via
+`scripts/db-cli.mjs` — d'où `npm run db:push` plutôt que `npx prisma db push`.
 
 ### Production (Docker) — fichier `.env` à côté de `docker-compose.yml`
 

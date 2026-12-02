@@ -119,11 +119,14 @@ openssl rand -hex 24
 
 Ouvre `.env` (avec `nano .env`) et renseigne :
 
-- `POSTGRES_PASSWORD=` le mot de passe généré ci-dessus (**obligatoire**, ne laisse pas la valeur par défaut).
+- `POSTGRES_PASSWORD=` le mot de passe généré ci-dessus (**obligatoire**, le modèle est vide
+  exprès : sans lui, `docker compose up` refuse de démarrer avec un message clair).
 - `APP_URL=` l'URL publique :
   - pour un premier test sans domaine : `http://IP_DU_VPS:3000`
   - avec un nom de domaine en HTTPS : `https://citeconnect.mondomaine.fr`
 - `DEMO_MODE=true` pour garder les badges « Fictif » et le compte de démo (projet hackathon).
+- `DEMO_PASSWORD=` / `TEST_PASSWORD=` : les mots de passe des deux comptes de démonstration.
+  Laisse-les vides et ces comptes ne sont tout simplement pas créés.
 - `SEED_ON_START=false` (on seed une seule fois à la main, voir plus bas).
 
 Puis construis et démarre :
@@ -150,11 +153,12 @@ Cela crée :
 
 | Rôle | Email | Mot de passe |
 |---|---|---|
-| Démo (données fictives) | `demo@citeconnect.fr` | `Demo1234!` |
-| Test (compte vierge) | `test@citeconnect.fr` | `Test1234!` |
+| Démo (données fictives) | `demo@citeconnect.fr` | ton `DEMO_PASSWORD` |
+| Test (compte vierge) | `test@citeconnect.fr` | ton `TEST_PASSWORD` |
 
-> ⚠️ En vraie production publique, change ces mots de passe ou mets `DEMO_MODE=false`
-> et ne seed pas le compte de démo. Ici c'est un projet de démonstration.
+> ⚠️ Ces deux mots de passe vivent uniquement dans `.env` (jamais commité) et sont hachés en
+> base. En vraie production publique, laisse-les vides — les comptes ne sont pas créés — ou mets
+> `DEMO_MODE=false`. Ici c'est un projet de démonstration.
 
 ### Accéder au site
 
@@ -259,19 +263,26 @@ de développement, ni `tools/`, ni cache de build.
 créer les tables, une fois. Deux façons de faire :
 
 - si le serveur a Internet : `npx prisma@6 db push --skip-generate`, depuis `deploy/` ;
-- sinon, depuis **ton** ordinateur : mets l'`DATABASE_URL` de la base en ligne dans le `.env`
-  du projet, puis `npm run db:push` (et `npm run db:seed` pour les données de démo). La base
-  est distante, donc le CLI n'a pas besoin d'être sur le serveur.
+- sinon, depuis **ton** ordinateur : mets l'accès de la base en ligne dans le `.env` du projet
+  (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`), puis `npm run db:push`
+  (et `npm run db:seed` pour les données de démo). La base est distante, donc le CLI n'a pas
+  besoin d'être sur le serveur.
 
 Sur le serveur, il ne reste qu'une commande :
 
 ```bash
 cd deploy
-DATABASE_URL="postgresql://user:mdp@hote:5432/db?schema=public" \
-APP_URL="https://mon-domaine.fr" \
-STORAGE_DIR="./storage" \
+read -s -p "Mot de passe de la base : " DB_PASSWORD && echo
+export DB_HOST="hote" DB_PORT="5432" DB_NAME="db" DB_USERNAME="user" DB_PASSWORD
+export APP_URL="https://mon-domaine.fr" STORAGE_DIR="./storage"
 node server.js
 ```
+
+`read -s` demande le mot de passe **sans l'afficher** : taper le mot de passe dans la commande,
+à l'intérieur d'une URL de connexion, le laisse visible dans l'historique du shell
+(`~/.bash_history`) et dans la liste des processus. Si ton hébergeur sait
+déjà poser des variables d'environnement, de simples `DB_HOST/DB_PORT/DB_NAME/DB_USERNAME/
+DB_PASSWORD` suffisent — aucune URL à assembler, l'app la construit elle-même.
 
 Conditions chez l'hébergeur : **Node.js 18 ou plus récent**, un **port libre** (variable
 `PORT`, 3000 par défaut) et un **dossier persistant** pour `STORAGE_DIR`. C'est tout — ni
@@ -339,7 +350,11 @@ docker compose down           # tout arrêter (les données restent dans les vol
 | `POSTGRES_USER` | Utilisateur de la base | `citeconnect` |
 | `POSTGRES_PASSWORD` | Mot de passe de la base (**à changer**) | `openssl rand -hex 24` |
 | `POSTGRES_DB` | Nom de la base | `citeconnect` |
-| `DATABASE_URL` | Connexion Prisma (construite auto dans compose) | `postgresql://…@db:5432/citeconnect` |
+| `DB_HOST` / `DB_PORT` / `DB_NAME` | Où est la base | `db` / `5432` / `citeconnect` |
+| `DB_USERNAME` / `DB_PASSWORD` | Compte de la base (lu dans `.env`, jamais commité) | `citeconnect` |
+| `DB_TLS` | Vide = automatique (chiffré seulement si la base n'est pas sur la même machine). `verify`, `accept-invalid` (autorité privée, cas Wasmer) ou `disable` pour forcer | vide |
+| `DATABASE_URL` | Optionnel : prend le pas sur `DB_*`. Recomposé tout seul par `npm run db:*` | — |
+| `DEMO_PASSWORD` / `TEST_PASSWORD` | Mots de passe des comptes de démo ; vides = comptes non créés | — |
 | `APP_URL` | URL publique ; pilote le cookie « secure » | `https://citeconnect.mondomaine.fr` |
 | `APP_PORT` | Port publié sur l'hôte | `3000` |
 | `STORAGE_DIR` | Dossier privé des documents (fixé dans l'image) | `/app/storage` |
@@ -349,6 +364,46 @@ docker compose down           # tout arrêter (les données restent dans les vol
 | `SESSION_TTL_DAYS` | Durée de session (jours) | `7` |
 | `BCRYPT_ROUNDS` | Coût du hachage des mots de passe | `12` |
 | `PG_POOL_MAX` | Connexions PostgreSQL simultanées (pool `pg`) | `10` |
+
+### Où vivent les secrets quand il n'y a pas de `.env` (Wasmer Edge)
+
+Le dépôt ne contient **aucun** mot de passe : ni dans `.env` (jamais envoyé sur GitHub), ni
+dans `app.yaml` (lui, il est envoyé). Sur Wasmer Edge, les valeurs sensibles se déclarent
+**dans l'app**, pas dans un fichier.
+
+**Depuis le site** : tableau de bord de l'app → **Settings** → onglet **Environment Vars** →
+**Add variable** → nom + valeur → **Save and Redeploy**. Les valeurs sont masquées ; le petit
+œil les affiche.
+
+**Depuis la ligne de commande**, dans le dossier qui contient `app.yaml` (Wasmer devine
+l'app, sinon ajoute `--app citeconnect`) :
+
+```bash
+wasmer app secrets create DEMO_PASSWORD "le mot de passe que tu choisis"
+wasmer app secrets list                # les noms, sans les valeurs
+wasmer app secrets reveal DEMO_PASSWORD
+wasmer app secrets update DEMO_PASSWORD "nouvelle valeur"
+wasmer app secrets delete DEMO_PASSWORD --force
+```
+
+Les variables utiles en ligne sont donc : `APP_URL`, `SESSION_*`, `BCRYPT_ROUNDS`,
+`STORAGE_DIR`, `DEMO_MODE`, `DB_TLS` (déjà écrites dans `app.yaml`, car non sensibles) +
+`DEMO_PASSWORD`, `TEST_PASSWORD` (à créer comme secrets ci-dessus). Tant que `DEMO_PASSWORD`
+n'existe pas, le compte de démonstration n'est pas créé et la page de connexion n'affiche
+que `Créer un compte`.
+
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` : **rien à déclarer**, Wasmer
+injecte ces cinq variables tout seul quand `capabilities.database` est activé.
+
+**Le cas de `DB_TLS: "accept-invalid"`** (Wasmer uniquement). La connexion à la base reste
+**chiffrée** (TLS actif) ; seul le contrôle de la signature du certificat est désactivé, parce
+que Wasmer signe sa base managée avec une autorité de certification privée qu'il ne publie pas
+— ni Node ni le driver `pg` ne peuvent donc la reconnaître (documenté sur
+docs.wasmer.io → Edge → Databases). Ailleurs, `DB_TLS` reste vide : la connexion est chiffrée et
+le certificat contrôlé dès que la base n'est pas sur la même machine, et le site affiche un
+avertissement au démarrage si une base distante devait être jointe en clair. Dès que Wasmer
+publiera son autorité racine, repasser `DB_TLS` à `verify` dans `app.yaml` suffit : aucun code
+ne change.
 
 ---
 

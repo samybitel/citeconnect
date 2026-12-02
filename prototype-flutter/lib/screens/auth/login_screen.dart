@@ -38,7 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _useDemo() {
     _email.text = AuthController.demoEmail;
-    _password.text = AuthController.demoPassword;
+    _password.text = AuthScope.of(context).demoPassword;
     _form.currentState?.validate();
   }
 
@@ -125,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 AuthField(
                   controller: _password,
                   label: 'Mot de passe',
-                  hint: AuthController.demoPassword,
+                  hint: '••••••••',
                   icon: Icons.lock_outline,
                   obscure: true,
                   textInputAction: TextInputAction.done,
@@ -175,8 +175,10 @@ class _LoginScreenState extends State<LoginScreen> {
         ],
         footer: Column(
           children: [
-            _DemoHint(onUse: _useDemo),
-            const SizedBox(height: 10),
+            if (auth.hasDemoAccount) ...[
+              _DemoHint(onUse: _useDemo),
+              const SizedBox(height: 10),
+            ],
             const AuthLegalNote(),
           ],
         ),

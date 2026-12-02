@@ -11,11 +11,13 @@ void main() => runApp(const CiteConnectApp());
 /// Point d'entrée : l'accès (bienvenue / connexion / inscription) puis le
 /// shell racine. [SettingsController] pilote thème et taille du texte,
 /// [AuthController] la session ; [startSignedIn] ouvre l'app directement
-/// pour les parcours déjà authentifiés (tests).
+/// pour les parcours déjà authentifiés (tests) et [demoPassword] fournit le
+/// mot de passe de démonstration sans le faire figurer dans le code.
 class CiteConnectApp extends StatefulWidget {
-  const CiteConnectApp({super.key, this.startSignedIn = false});
+  const CiteConnectApp({super.key, this.startSignedIn = false, this.demoPassword});
 
   final bool startSignedIn;
+  final String? demoPassword;
 
   @override
   State<CiteConnectApp> createState() => _CiteConnectAppState();
@@ -24,6 +26,7 @@ class CiteConnectApp extends StatefulWidget {
 class _CiteConnectAppState extends State<CiteConnectApp> {
   final SettingsController _settings = SettingsController();
   late final AuthController _auth = AuthController(
+    demoPassword: widget.demoPassword,
     session: widget.startSignedIn
         ? const AuthUser(
             name: 'Léo Martin',

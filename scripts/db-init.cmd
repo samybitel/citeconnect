@@ -17,7 +17,11 @@ echo [CiteConnect] Demarrage de PostgreSQL...
 if errorlevel 1 exit /b 1
 
 echo [CiteConnect] Creation du role et de la base...
-"%PGBIN%\psql.exe" -U postgres -h localhost -p 5432 -d postgres -v ON_ERROR_STOP=1 -c "DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='citeconnect') THEN CREATE ROLE citeconnect LOGIN PASSWORD 'citeconnect_dev_2026'; END IF; END $$;"
+REM Le mot de passe n'est jamais ecrit dans un fichier : \password le demande au clavier,
+REM sans echo. Reportez-le ensuite dans .env (variable DB_PASSWORD).
+"%PGBIN%\psql.exe" -U postgres -h localhost -p 5432 -d postgres -v ON_ERROR_STOP=1 -c "DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='citeconnect') THEN CREATE ROLE citeconnect LOGIN; END IF; END $$;"
+if errorlevel 1 exit /b 1
+"%PGBIN%\psql.exe" -U postgres -h localhost -p 5432 -d postgres -c "\password citeconnect"
 if errorlevel 1 exit /b 1
 "%PGBIN%\psql.exe" -U postgres -h localhost -p 5432 -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='citeconnect'" | findstr /c:"1" >nul
 if errorlevel 1 (

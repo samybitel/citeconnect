@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import { headers } from 'next/headers';
 import localFont from 'next/font/local';
 import './globals.css';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
@@ -36,16 +35,15 @@ export const viewport: Viewport = {
   ],
 };
 
-const themeInit = `(function(){try{var t=localStorage.getItem('cc-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark'){document.documentElement.classList.add('dark');}document.documentElement.style.colorScheme=t;}catch(e){}})();`;
+// Le nonce de la CSP est régénéré par requête (middleware.ts) : aucune page ne peut être
+// mise en cache avec un nonce figé, sous peine de voir ses scripts inline rejetés.
+export const dynamic = 'force-dynamic';
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Le nonce vient de middleware.ts (régénéré à chaque requête). Lire headers() rend
-  // aussi les pages dynamiques, condition indispensable pour que Next applique le nonce.
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={inter.variable} suppressHydrationWarning>
       <head>
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <script src="/theme-init.js" />
       </head>
       <body>
         <ThemeProvider>

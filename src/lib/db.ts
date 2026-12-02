@@ -1,9 +1,11 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
-import { resolvePgPoolConfig } from './database-url';
+import { resolvePgPoolConfig, warnAboutTls } from './database-url';
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient; pgPool?: pg.Pool };
+
+warnAboutTls();
 
 const pool =
   globalForPrisma.pgPool ??

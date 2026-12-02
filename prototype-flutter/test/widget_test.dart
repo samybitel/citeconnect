@@ -77,10 +77,15 @@ Future<void> scrollTo(WidgetTester tester, String label,
   await tester.pumpAndSettle();
 }
 
+/// Mot de passe de fixture : les tests le définissent eux-mêmes. Ils ne dépendent
+/// donc d'aucune valeur compilée (--dart-define) ni d'aucun secret du dépôt.
+const String _demoFixture = 'Maquette2026!';
+
 void main() {
   test('La connexion est limitée après cinq échecs puis se débloque', () async {
     var now = DateTime(2026, 11, 25, 12);
-    final AuthController auth = AuthController(clock: () => now);
+    final AuthController auth =
+        AuthController(clock: () => now, demoPassword: _demoFixture);
 
     for (var i = 0; i < 5; i++) {
       expect(
@@ -93,7 +98,7 @@ void main() {
     expect(
       await auth.signIn(
           email: AuthController.demoEmail,
-          password: AuthController.demoPassword),
+          password: _demoFixture),
       isFalse,
     );
 
@@ -101,7 +106,7 @@ void main() {
     expect(
       await auth.signIn(
           email: AuthController.demoEmail,
-          password: AuthController.demoPassword),
+          password: _demoFixture),
       isTrue,
     );
     auth.dispose();
@@ -110,6 +115,7 @@ void main() {
   test('E-mail, pseudo et nouveau mot de passe remplacent les identifiants',
       () async {
     final AuthController auth = AuthController(
+      demoPassword: _demoFixture,
       session: const AuthUser(
         name: 'Léo Martin',
         email: AuthController.demoEmail,
@@ -126,12 +132,12 @@ void main() {
     expect(
       await auth.signIn(
           email: AuthController.demoEmail,
-          password: AuthController.demoPassword),
+          password: _demoFixture),
       isFalse,
     );
     expect(
       await auth.signIn(
-          email: 'camille@exemple.fr', password: AuthController.demoPassword),
+          email: 'camille@exemple.fr', password: _demoFixture),
       isTrue,
     );
     expect(auth.user?.username, 'camille.test');
@@ -142,7 +148,7 @@ void main() {
     );
     expect(
       await auth.changePassword(
-          currentPassword: AuthController.demoPassword,
+          currentPassword: _demoFixture,
           newPassword: 'Nouveau123!'),
       isTrue,
     );
@@ -150,7 +156,7 @@ void main() {
 
     expect(
       await auth.signIn(
-          email: 'camille@exemple.fr', password: AuthController.demoPassword),
+          email: 'camille@exemple.fr', password: _demoFixture),
       isFalse,
     );
     expect(
@@ -572,7 +578,7 @@ void main() {
       'La connexion e-mail refuse un mauvais mot de passe puis ouvre l app',
       (tester) async {
     useTallScreen(tester);
-    await tester.pumpWidget(const CiteConnectApp());
+    await tester.pumpWidget(const CiteConnectApp(demoPassword: _demoFixture));
     await tester.pumpAndSettle();
 
     await tapVisible(tester, inWelcome(find.text('Se connecter')));
@@ -592,7 +598,7 @@ void main() {
         findsOneWidget);
 
     await typeVisible(tester, inLogin(find.byType(TextField)).at(1),
-        AuthController.demoPassword);
+        _demoFixture);
     await tapVisible(tester, inLogin(find.text('Se connecter')),
         settleFirst: true, settleAfter: false);
     await tester.pump(const Duration(milliseconds: 600));

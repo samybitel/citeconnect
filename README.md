@@ -33,6 +33,18 @@ flutter test
 flutter build web --release
 ```
 
+Aucun mot de passe n'est écrit dans le prototype. Pour retrouver le compte de démonstration
+(`demo@citeconnect.fr`) sur l'écran de connexion, donne-lui un mot de passe à la compilation,
+comme pour le site :
+
+```bash
+flutter run -d web-server --web-port 8092 --dart-define=CC_DEMO_PASSWORD=tonMotDePasse
+```
+
+Sans cette valeur, l'app fonctionne quand même : l'astuce « Utiliser le compte de démonstration »
+n'apparaît simplement pas, et il reste **Créer un compte**. Les tests, eux, n'ont besoin
+d'aucune de ces valeurs (ils définissent leur propre mot de passe fictif).
+
 ## Clonage et environnement
 
 Aucune expérience de la ligne de commande n'est nécessaire pour suivre cette partie.
@@ -91,13 +103,17 @@ Il te demande le mot de passe choisi à l'installation de PostgreSQL. Une fois l
 `postgres=#` affiché, colle :
 
 ```sql
-CREATE ROLE citeconnect LOGIN PASSWORD 'citeconnect_dev_2026';
+CREATE ROLE citeconnect LOGIN;
 CREATE DATABASE citeconnect OWNER citeconnect;
+\password citeconnect
 \q
 ```
 
-`\q` sert à quitter. Ces deux ordres ne font rien s'ils sont déjà là : c'est sans risque de
-les relancer.
+`\password` te demande le mot de passe deux fois **sans l'afficher à l'écran**. On passe par
+là plutôt que d'écrire `PASSWORD 'mon-mot-de-passe'` dans la commande : une ligne collée dans
+un fichier .sql finit commitée sur GitHub par erreur, et GitHub la garde même après que tu l'as
+changée. `\q` sert à quitter. Ces ordres ne font rien s'ils sont déjà là : c'est sans risque de
+les relancer. Note bien le mot de passe saisi, l'étape 2 en a besoin.
 
 ### Étape 2 — le fichier de configuration `.env`
 
@@ -108,12 +124,23 @@ volontairement **absent de GitHub** (jamais de secret en ligne), donc tu le cré
 cp .env.example .env
 ```
 
-Puis ouvre `.env` avec ton éditeur de texte et remplace les deux premières lignes :
+Puis ouvre `.env` avec ton éditeur de texte et remplis les lignes de la base avec le mot de
+passe saisi à l'étape 1 :
 
 ```
-DATABASE_URL="postgresql://citeconnect:citeconnect_dev_2026@localhost:5432/citeconnect?schema=public"
-APP_URL="http://localhost:3000"
+DB_HOST="localhost"
+DB_PORT="5432"
+DB_NAME="citeconnect"
+DB_USERNAME="citeconnect"
+DB_PASSWORD=<mot de passe saisi à l'étape 1>
+DEMO_PASSWORD=<au choix, pour le compte de démo>
+TEST_PASSWORD=<au choix, pour le compte de test>
 ```
+
+L'app lit ces variables une par une et construit elle-même sa connexion : tu n'as pas à écrire
+d'URL du type `utilisateur:motdepasse@hôte`. La CLI Prisma, elle, exige une URL ; les scripts
+`npm run db:*` la recomposent en mémoire à partir de ces mêmes variables
+(`scripts/db-cli.mjs`), sans jamais l'écrire dans un fichier.
 
 Le reste (`SESSION_COOKIE_NAME`, `SESSION_TTL_DAYS`, `BCRYPT_ROUNDS`, `STORAGE_DIR`,
 `DEMO_MODE`) est déjà réglé correctement pour du développement. Le dossier `storage/`,
@@ -154,8 +181,12 @@ navigateur : la page de connexion apparaît. Pour entrer tout de suite :
 
 ```
 email : demo@citeconnect.fr
-mot de passe : Demo1234!
+mot de passe : le DEMO_PASSWORD que tu viens de mettre dans .env
 ```
+
+La page de connexion affiche elle-même ce couple tant que `DEMO_PASSWORD` est défini (case par
+case « Compte de démonstration »). Si tu vides cette variable, le compte de démo n'est plus créé
+au seed et la page n'affiche plus rien : c'est le comportement voulu pour une mise en ligne.
 
 Le tableau de bord doit montrer des rendez-vous, un abonnement et des notifications.
 Pour **arrêter** le site : `Ctrl` + `C` dans le terminal. Il faut relancer `npm run dev`
@@ -170,7 +201,7 @@ Production : `npm run build` puis `npm start` (ou Docker, voir la section suivan
 |---|---|---|
 | `'git' n’est pas reconnu…` | Git n'est pas installé | installe-le, ou télécharge le ZIP |
 | `ECONNREFUSED 127.0.0.1:5432` | PostgreSQL n'est pas démarré | Windows : « Services » → PostgreSQL → Démarrer |
-| `password authentication failed for user "citeconnect"` | le mot de passe du `.env` ne correspond pas à la base | refais l'étape 1, ou change le rôle : `ALTER ROLE citeconnect PASSWORD 'citeconnect_dev_2026';` |
+| `password authentication failed for user "citeconnect"` | le mot de passe du `.env` ne correspond pas à la base | refais l'étape 1, ou change le rôle : `\password citeconnect` dans `psql -U postgres` |
 | `P1000` / `permission denied` au `db:push` | le rôle n'a pas les droits sur la base | refais `CREATE DATABASE citeconnect OWNER citeconnect;` |
 | `address already in use: 3000` | un autre site occupe déjà le port 3000 | ferme l'autre `npm run dev`, ou lance `npm run dev -- -p 3001` puis va sur `http://localhost:3001` |
 | `EACCES` / `EPERM` sur `npm install` | droit refusé sur un dossier | ferme l'éditeur et les navigateurs, relance dans un dossier sans accents ni espaces |
@@ -231,8 +262,12 @@ hébergeur Node ou une interface d'upload d'hébergeur.
 
 | Rôle | Email | Mot de passe | Contenu |
 |---|---|---|---|
-| Démonstration | `demo@citeconnect.fr` | `Demo1234!` | Données fictives riches (RDV, dossiers, abonnement, tickets, documents, notifications) |
-| Test | `test@citeconnect.fr` | `Test1234!` | Compte vierge pour parcourir les parcours de bout en bout |
+| Démonstration | `demo@citeconnect.fr` | ton `DEMO_PASSWORD` | Données fictives riches (RDV, dossiers, abonnement, tickets, documents, notifications) |
+| Test | `test@citeconnect.fr` | ton `TEST_PASSWORD` | Compte vierge pour parcourir les parcours de bout en bout |
+
+Aucun de ces mots de passe n'est écrit dans le dépôt : ils viennent de `.env` (jamais commité),
+sont hachés avec bcrypt avant d'entrer en base, et un compte dont la variable est vide n'est pas
+créé.
 
 `npm run db:seed` réinitialise ces deux comptes et le catalogue (procédures, abonnements, produits de billetterie).
 
@@ -259,7 +294,7 @@ hébergeur Node ou une interface d'upload d'hébergeur.
 
 - **Paiement** : `src/app/api/subscriptions/route.ts` et `src/app/api/tickets/route.ts` créent directement les titres (paiement simulé). Brancher ici un PSP réel.
 - **NFC / validation** : `src/app/api/nfc/route.ts` reproduit la logique de validation (abonnement actif ou ticket consommé). Brancher ici le réseau de validateurs réel.
-- **Démarches municipales** : catalogue et statuts dans `prisma/seed.ts` / `src/lib/constants.ts`. Brancher ici les SI municipaux réels.
+- **Démarches municipales** : catalogue et statuts dans `prisma/data/` / `src/lib/constants.ts`. Brancher ici les SI municipaux réels.
 
 ## Scripts
 
@@ -280,7 +315,7 @@ src/app/api/        routes API (auth, account, documents, dossiers, appointments
 src/components/     UI (design system), layout, modules métier
 src/lib/            auth, db, security, storage, notifications, validation, constants
 src/fonts/          police Inter auto-hébergée (build possible hors ligne, sans Google Fonts)
-prisma/             schema.prisma + seed.ts
+prisma/             schema.prisma + seed.ts + seed/ (fonctions) + data/ (catalogue, démo)
 storage/            documents & avatars privés (hors public)
 tools/              Node.js + PostgreSQL portables (dev Windows uniquement)
 scripts/            scripts de lancement Windows
