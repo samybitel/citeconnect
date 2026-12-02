@@ -392,8 +392,10 @@ dans `app.yaml` (lui, il est envoyé). Sur Wasmer Edge, les valeurs sensibles se
 **Add variable** → nom + valeur → **Save and Redeploy**. Les valeurs sont masquées ; le petit
 œil les affiche.
 
-**Depuis la ligne de commande**, dans le dossier qui contient `app.yaml` (Wasmer devine
-l'app, sinon ajoute `--app citeconnect`) :
+**Depuis la ligne de commande**, seulement si le CLI Wasmer est installé (`wasmer --version` répond
+; sinon reste sur la méthode du dessus). Dans le dossier qui contient `app.yaml` (Wasmer devine
+l'app, sinon ajoute `--app citeconnect`), et vérifie d'abord les noms exacts avec
+`wasmer app --help` :
 
 ```bash
 wasmer app secrets create DEMO_PASSWORD "le mot de passe que tu choisis"
@@ -411,8 +413,8 @@ Wasmer ne donne **aucun accès shell** : impossible d'y lancer le seed. C'est do
 s'en charge. Dès que `DEMO_PASSWORD` existe, le prochain redémarrage installe le catalogue et
 crée `demo@citeconnect.fr` avec ce mot de passe ; la page de connexion affiche alors l'astuce du
 compte de démonstration. Sans `DEMO_PASSWORD`, rien n'est créé et la page n'affiche que
-`Créer un compte`. Pour forcer l'opération, redéploie (ou `wasmer app restart citeconnect`), puis
-regarde les journaux de l'app.
+`Créer un compte`. Pour relancer l'opération, redéploie depuis le tableau de bord et regarde les
+journaux de l'app : le mot de passe ne s'y affiche jamais, seuls le nom du compte et les étapes.
 
 `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` : **rien à déclarer**, Wasmer
 injecte ces cinq variables tout seul quand `capabilities.database` est activé.
