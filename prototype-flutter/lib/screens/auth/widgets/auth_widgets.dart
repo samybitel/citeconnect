@@ -99,8 +99,7 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-/// Logo de la marque, réutilisé en en-tête des écrans d'accès : emblème
-/// mairie (fronton + colonnes) sur une ligne de transport, dessiné en vectoriel.
+/// Logo de la marque, réutilisé en en-tête des écrans d'accès.
 class AuthLogo extends StatelessWidget {
   const AuthLogo({super.key, this.size = 62});
 
@@ -116,72 +115,9 @@ class AuthLogo extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.32),
         boxShadow: DesignTokens.softShadow,
       ),
-      child: CustomPaint(
-        size: Size.square(size),
-        painter: const _BrandMarkPainter(accent: DesignTokens.primary),
-      ),
+      child: Icon(Icons.directions_transit_rounded, color: Colors.white, size: size * 0.52),
     );
   }
-}
-
-/// Trace l'emblème CiteConnect dans une boîte de 64 unités, centrée avec
-/// marge, en blanc sur le dégradé du conteneur.
-class _BrandMarkPainter extends CustomPainter {
-  const _BrandMarkPainter({required this.accent});
-
-  final Color accent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const double box = 64;
-    final double pad = size.shortestSide * 0.17;
-    final double scale = (size.shortestSide - pad * 2) / box;
-    canvas.translate(pad, pad);
-    canvas.scale(scale);
-
-    final Paint fill = Paint()
-      ..color = Colors.white
-      ..isAntiAlias = true;
-    final Paint line = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..isAntiAlias = true;
-
-    // Fronton de la mairie.
-    final Path pediment = Path()
-      ..moveTo(32, 12)
-      ..lineTo(47, 21)
-      ..lineTo(17, 21)
-      ..close();
-    canvas.drawPath(pediment, fill);
-
-    // Colonnes et socle.
-    line.strokeWidth = 3.4;
-    canvas.drawLine(const Offset(20, 24), const Offset(20, 32), line);
-    canvas.drawLine(const Offset(32, 24), const Offset(32, 32), line);
-    canvas.drawLine(const Offset(44, 24), const Offset(44, 32), line);
-    canvas.drawLine(const Offset(16, 35), const Offset(48, 35), line);
-
-    // Ligne de transport en courbe + arrêt.
-    line.strokeWidth = 4.2;
-    final Path route = Path()
-      ..moveTo(18, 50)
-      ..cubicTo(24, 44, 40, 44, 46, 50);
-    canvas.drawPath(route, line);
-    canvas.drawCircle(const Offset(45, 49), 4.6, fill);
-    canvas.drawCircle(
-      const Offset(45, 49),
-      2,
-      Paint()
-        ..color = accent
-        ..isAntiAlias = true,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _BrandMarkPainter oldDelegate) =>
-      oldDelegate.accent != accent;
 }
 
 /// Champ de saisie des formulaires d'accès, avec bascule d'affichage du mot
